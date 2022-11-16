@@ -264,35 +264,43 @@ Pour la partie avec chauffage, il suffit juste de rajouter dans le while au dess
 function [X,t] = evolution_temperature_avec_chauffage(surface)
 
     A = matriceCoefs(surface);
-
+    
     B1 = reshape(surface',1000,1);
 
     X = B1;
     Xa = B1 - B1;
-    
-    t = 0;
-    while max(abs(X - Xa)) >= 0.01
-        
-        %On passe en version surface
-        Y = reshape(X,50,20);
 
+    err = inf;
+    t = 0;
+    while err >= 0.01
+
+        % On met les points particuliers à 500 à chaque fois
+        for i = 0 : 2
+            for j = 0 : 2
+                X(50*i+341+j,1) = 500;
+            end
+        end
+
+        Y = reshape(X,50,20);
+        
         %Setting des points chelous à 500°C
-        Y(7:9 , 40:42) = 500;
+       
 
         Y = Y';
-
         surf(Y);
-        
+        %zlim([0 300]);
         Xa = X;
-        
         X = expm(A)*Xa;
-       
+        
+        err = max(abs(X - Xa));
+
         t = t+1;
         pause(0.1);
     end
-    Y = reshape(X,50,20);
+    Y = reshape(X,20,50)';
+    Y(7:9 , 40:42) = 500;
     Y = Y';
     surf(Y); %Equilibre final
 end
 ``` 
-Avec cette fois la plaque qui est à 0°C partout sauf au niveau des points de chauffage.
+Avec cette fois la plaque qui est à 0°C partout sauf au niveau des points de chauffage, il faudra donc pas oublier d'initialiser Xa comme matrice nulle avant de commencer à l'éditer.
