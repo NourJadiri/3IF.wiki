@@ -24,8 +24,6 @@ for i = 1:lines
     end
 end
 
-% Xa(1:lines,1) = 300;
-% Xa(1:lines,columns) = 300;
 Xa(1,1:columns) = 300;
 Xa(lines,1:columns) = 300;
 
@@ -261,3 +259,40 @@ Ca donne un truc comme ça :)
 
 
 Pour la partie avec chauffage, il suffit juste de rajouter dans le while au dessus les lignes qui vont set les températures des points à 500°C à chaque fois.
+
+```Matlab 
+function [X,t] = evolution_temperature_avec_chauffage(surface)
+
+    A = matriceCoefs(surface);
+
+    B1 = reshape(surface',1000,1);
+
+    X = B1;
+    Xa = B1 - B1;
+    
+    t = 0;
+    while max(abs(X - Xa)) >= 0.01
+        
+        %On passe en version surface
+        Y = reshape(X,50,20);
+
+        %Setting des points chelous à 500°C
+        Y(7:9 , 40:42) = 500;
+
+        Y = Y';
+
+        surf(Y);
+        
+        Xa = X;
+        
+        X = expm(A)*Xa;
+       
+        t = t+1;
+        pause(0.1);
+    end
+    Y = reshape(X,50,20);
+    Y = Y';
+    surf(Y); %Equilibre final
+end
+``` 
+Avec cette fois la plaque qui est à 0°C partout sauf au niveau des points de chauffage.
